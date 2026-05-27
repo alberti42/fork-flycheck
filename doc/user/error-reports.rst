@@ -205,6 +205,18 @@ glance, much like an editor's "fix available" lightbulb.
    (``flycheck-fixable-margin-str``) instead of the usual level indicator.  Set
    to nil to use the same indicator for fixable and non-fixable errors.
 
+When a long line soft-wraps, each visual continuation line within an error gets
+a continuation indicator in the error's colour.
+
+.. defcustom:: flycheck-continuation-indicator
+
+   When non-nil (the default) and indicators are shown, each visual
+   continuation line within an error gets a continuation fringe bitmap or
+   margin string.  When ``word-wrap`` pushes the error's first word to the next
+   visual line, Emacs shows the continuation indicator on that line instead of
+   the error's own indicator.  Set to nil to show only the error's own
+   indicator.
+
 To switch the indication mode interactively in the current buffer, use
 ``M-x flycheck-set-indication-mode``.
 

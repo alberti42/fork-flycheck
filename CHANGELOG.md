@@ -27,6 +27,7 @@
 
 ### New Features
 
+- [#XXXX](https://github.com/flycheck/flycheck/pull/XXXX): New `flycheck-continuation-indicator` option: set to nil to stop marking the soft-wrapped lines of an error with a continuation indicator, which Emacs shows instead of the error's own indicator when `word-wrap` pushes the error's first word to the next visual line.
 - [#2363](https://github.com/flycheck/flycheck/pull/2363): `flycheck-verify-setup` says why `emacs-lisp` or `emacs-lisp-checkdoc` won't run in a buffer, such as a file `trusted-content` doesn't cover, or a buffer with no file at all.
 - [#2386](https://github.com/flycheck/flycheck/pull/2386): Fixes apply to errors in other files of the project: `x` in the error list opens the file an error belongs to and applies the fix there, and `X` in the project scope fixes every file the list shows.
 - [#2385](https://github.com/flycheck/flycheck/pull/2385): The native `flycheck-lsp` client checks a file on a remote host, starting the language server on that host over TRAMP instead of declining the buffer.

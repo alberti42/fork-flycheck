@@ -145,6 +145,36 @@
           (expect (stringp wrap-prefix) :to-be-truthy)
           (expect (substring wrap-prefix -2) :to-equal "  "))))
 
+    (it "has a continuation indicator by default"
+      (flycheck-buttercup-with-temp-buffer
+        (insert "Hello world")
+        (let ((flycheck-indication-mode 'left-fringe))
+          (pcase-let* ((overlay (flycheck-add-overlay
+                                 (flycheck-error-new-at 1 1 'error)))
+                       (`(_ ,bitmap _)
+                        (get-text-property
+                         0 'display (overlay-get overlay 'wrap-prefix))))
+            (expect bitmap :to-be 'flycheck-fringe-bitmap-continuation)))))
+
+    (it "has no continuation indicator when the option is off"
+      (flycheck-buttercup-with-temp-buffer
+        (insert "Hello world")
+        (let ((flycheck-indication-mode 'left-fringe)
+              (flycheck-continuation-indicator nil))
+          (let ((overlay (flycheck-add-overlay
+                          (flycheck-error-new-at 1 1 'error))))
+            (expect (overlay-get overlay 'wrap-prefix) :not :to-be-truthy)
+            (expect (overlay-get overlay 'before-string) :to-be-truthy)))))
+
+    (it "leaves wrap-prefix text properties alone when the option is off"
+      (flycheck-buttercup-with-temp-buffer
+        (insert "Hello world")
+        (put-text-property 1 6 'wrap-prefix '(space :width 4))
+        (let ((flycheck-continuation-indicator nil))
+          (flycheck-add-overlay (flycheck-error-new-at 1 1 'error))
+          (expect (get-char-property 1 'wrap-prefix)
+                  :to-equal '(space :width 4)))))
+
     (it "has an info fringe icon"
       (flycheck-buttercup-with-temp-buffer
         (insert "Hello\n    World")

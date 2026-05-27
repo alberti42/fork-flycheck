@@ -646,6 +646,20 @@ fixable and non-fixable errors alike."
   :safe #'booleanp
   :package-version '(flycheck . "38"))
 
+(defcustom flycheck-continuation-indicator t
+  "Whether to mark the soft-wrapped lines of an error with an indicator.
+
+When non-nil and `flycheck-indication-mode' shows indicators, each
+visual continuation line within an error gets a continuation fringe
+bitmap or margin string in the error's colour.  When `word-wrap' pushes
+the error's first word to the next visual line, Emacs shows the
+continuation indicator on that line instead of the error's own
+indicator.  Set to nil to show only the error's own indicator."
+  :group 'flycheck
+  :type 'boolean
+  :safe #'booleanp
+  :package-version '(flycheck . "40"))
+
 (defcustom flycheck-highlighting-mode 'symbols
   "The highlighting mode for Flycheck errors and warnings.
 
@@ -7235,8 +7249,9 @@ function resolves `conditional' style specifications."
                           t)))
         (setf (overlay-get overlay 'before-string)
               (flycheck-error-level-make-indicator level side nil fixable)))
-      (setf (overlay-get overlay 'wrap-prefix)
-            (flycheck-error-level-make-indicator level side t))
+      (when flycheck-continuation-indicator
+        (setf (overlay-get overlay 'wrap-prefix)
+              (flycheck-error-level-make-indicator level side t)))
       ;; Preserve existing text-property prefixes so the overlay doesn't
       ;; clobber indentation set by other modes.
       ;;
@@ -7248,7 +7263,9 @@ function resolves `conditional' style specifications."
       ;; indicator uses a `display' property for `!' that directly
       ;; renders in the fringe without producing any character in the
       ;; text area.  This effectively-zero-width character is composed
-      ;; by concatenation with the preexisting wrap prefix.
+      ;; by concatenation with the preexisting wrap prefix.  When
+      ;; `flycheck-continuation-indicator' is nil, the overlay has no
+      ;; wrap-prefix of its own, so the text property applies unchanged.
       ;;
       ;; Per the Elisp manual ("Properties with Special Meanings"),
       ;; `wrap-prefix' may be a string, an image, or a stretch spec (`:width' or
@@ -7269,7 +7286,7 @@ function resolves `conditional' style specifications."
                  (existing-wp (get-text-property pos 'wrap-prefix)))
             (when existing-lp
               (setf (overlay-get overlay 'line-prefix) existing-lp))
-            (when existing-wp
+            (when (and existing-wp flycheck-continuation-indicator)
               (setf (overlay-get overlay 'wrap-prefix)
                     (concat (overlay-get overlay 'wrap-prefix)
                             (if (stringp existing-wp)
